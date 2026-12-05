@@ -411,7 +411,6 @@ if (panel) {
 
     if (!transactionId) {
       error.hidden = false;
-      transactionInput.focus();
       return;
     }
 
