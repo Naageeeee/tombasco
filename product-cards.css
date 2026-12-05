@@ -935,6 +935,12 @@
   gap: 16px;
 }
 
+#checkout-panel #checkout-form > .checkout-body,
+#checkout-panel #checkout-delivery:not([hidden]) {
+  row-gap: clamp(16px, 2.5dvh, 32px);
+}
+
+
 #checkout-panel #checkout-delivery .checkout-field {
   margin: 0 !important;
 }
@@ -1208,6 +1214,10 @@
   line-height: 1.3;
 }
 
+#checkout-panel #payment-total > span {
+  font-size: 16px;
+}
+
 #checkout-panel .checkout-payment-card p {
   margin: 0 0 16px;
 }
@@ -1240,16 +1250,22 @@
 }
 
 #checkout-panel #checkout-payment {
-  gap: clamp(8px, 1.35dvh, 16px);
-  justify-content: space-between;
-  padding-block: 12px;
+  gap: 8px;
+  justify-content: flex-start;
+  padding-block: 12px 0;
 }
 
 #checkout-panel #checkout-payment > :is(
-  .checkout-payment-title, .checkout-payment-card,
-  .checkout-alternative, .checkout-field
-) {
-  margin-block: 0;
+  .checkout-payment-title, .checkout-order-reference,
+  .checkout-payment-card, .checkout-alternative, .checkout-field
+),
+#checkout-panel #checkout-payment::after {
+  margin-block: auto 0;
+}
+
+#checkout-panel #checkout-payment::after {
+  content: '';
+  flex: 0 0 0px;
 }
 
 #checkout-panel #checkout-payment > .checkout-field {
@@ -1274,19 +1290,23 @@
 }
 
 #checkout-panel #checkout-payment .checkout-payment-card {
-  padding-block: 12px;
+  padding-block: 16px;
 }
 
 #checkout-panel #checkout-payment .checkout-payment-card p {
   margin: 0;
 }
 
+#checkout-panel #checkout-payment .checkout-payment-card > .checkout-fulfilment-note {
+  margin-bottom: 16px;
+}
+
 #checkout-panel #checkout-payment p:has(> #payment-reference) {
-  margin-top: 24px;
+  margin-top: 32px;
 }
 
 #checkout-panel #checkout-payment .checkout-payment-phone {
-  margin: 8px 0 12px;
+    margin: 16px 0;
 }
 
 @media (max-height: 800px) {

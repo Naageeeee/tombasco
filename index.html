@@ -613,11 +613,11 @@
 
   <form id="checkout-form" class="checkout-form" novalidate>
     <div class="checkout-body">
-      <div class="checkout-progress" role="progressbar" aria-label="Checkout step"
-        aria-valuemin="1" aria-valuemax="3" aria-valuenow="2">
-        <span class="active"></span><span class="active"></span><span></span>
+            <div class="checkout-progress" role="progressbar" aria-label="Checkout step"
+        aria-valuemin="1" aria-valuemax="2" aria-valuenow="1">
+        <span class="active"></span><span></span>
       </div>
-      <p class="checkout-step">Step 2 of 3: Your details</p>
+      <p class="checkout-step">Step 1 of 2: Your details</p>
 
       <div id="checkout-errors" class="checkout-error-summary" role="alert" tabindex="-1" hidden>
         <div class="checkout-error-title">
@@ -690,12 +690,12 @@
 
 
     <div class="checkout-payment-body" id="checkout-payment" hidden>
-  <div class="checkout-progress" role="progressbar"
-       aria-label="Checkout step" aria-valuemin="1" aria-valuemax="3" aria-valuenow="3">
-    <span class="active"></span><span class="active"></span><span class="active"></span>
+    <div class="checkout-progress" role="progressbar"
+       aria-label="Checkout step" aria-valuemin="1" aria-valuemax="2" aria-valuenow="2">
+    <span class="active"></span><span class="active"></span>
   </div>
 
-  <p class="checkout-step">Step 3 of 3: Payment</p>
+  <p class="checkout-step">Step 2 of 2: Payment</p>
   <h3 class="checkout-payment-title">Order Pending</h3>
 
   <div class="checkout-order-reference">
@@ -721,7 +721,7 @@
       </button>
     </div>
         <p>
-      Account name: <strong>Tom Basco Enterprise</strong><br>
+      Account name: <strong>Tom Basco Enterprise</strong><br><br>
       Merchant ID: <strong>701643</strong>
     </p>
     <p>Add <strong id="payment-reference"></strong> as the reference. We’ll verify the payment after checking the transaction.</p>

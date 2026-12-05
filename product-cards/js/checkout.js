@@ -237,9 +237,17 @@ if (panel) {
     find('payment-order-number').textContent = orderId;
     find('payment-reference').textContent = orderId;
 
-    find('payment-total').textContent = cartHasKnownPrices(items)
-      ? money(getCartTotal(items))
-      : 'Price to confirm';
+        const paymentTotal = find('payment-total');
+
+    if (cartHasKnownPrices(items)) {
+      const formatted = money(getCartTotal(items));
+      const numberStart = formatted.indexOf(' ') + 1;
+      const amount = document.createElement('span');
+      amount.textContent = formatted.slice(numberStart);
+      paymentTotal.replaceChildren(formatted.slice(0, numberStart), amount);
+    } else {
+      paymentTotal.textContent = 'Price to confirm';
+    }
 
     panel.querySelector('.checkout-body').hidden = true;
     find('checkout-details-footer').hidden = true;
