@@ -511,4 +511,6 @@ if (catalogueEntry.searchParams.get('cart') === '1') {
   buildNav(categories, show, current);
   $('catalog-search')?.addEventListener('input', () => show(current));
   show(current);
-})();
+})().finally(() => {
+  document.dispatchEvent(new Event('catalogue:ready'));
+});

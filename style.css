@@ -234,19 +234,22 @@ input:focus,
     box-shadow: none;
 }
 
-/* Active page indicator */
-.nav a.active,
-.menu-nav a.active {
+/* Active page and pending Request Quote navigation */
+:is(.nav, .menu-nav):where(:not(:has(a[data-quote-link][aria-busy="true"]))) a.active,
+:is(.nav, .menu-nav) a[data-quote-link][aria-busy="true"] {
     background: #fff;
     color: #12263A;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
-.nav a.active,
-.menu-nav a.active {
-    background: #fff;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-    color: #12263A;
+:is(.nav, .menu-nav) a[data-quote-link][aria-busy="true"] {
+    --button-loader-track: rgb(31 111 178 / 25%);
+    --button-loader-tip: #1F6FB2;
+    flex-shrink: 0;
+    align-self: flex-start;
+    width: max-content;
+    column-gap: 8px;
+    cursor: wait;
 }
 
 /* ---------- Search ---------- */
@@ -1069,6 +1072,9 @@ summary {
     line-height: 1.2;
 }
 
+#quote .quote-inner h1:focus-visible {
+    outline: none;
+}
 
 /* ---------- Form layout ---------- */
 
@@ -1393,6 +1399,7 @@ summary {
     .quote-section {
       width: 100%;
       padding: 28px 16px;
+      scroll-margin-top: 60px;
     }
 
     .quote-inner h1 {
@@ -2927,6 +2934,7 @@ body.scrolled.scrolling-up .to-top {
     cursor: wait;
 }
 
+a[data-quote-link][aria-busy="true"]::before,
 #quote .quote-whatsapp[data-quote-state="sending"]::before,
 :is(#cart-checkout, #place-order, #payment-done)[aria-busy="true"]::before {
     content: '';
@@ -2934,12 +2942,13 @@ body.scrolled.scrolling-up .to-top {
     width: 14px;
     height: 14px;
     flex: none;
-    border: 2px solid rgb(255 255 255 / 40%);
-    border-top-color: #fff;
+    border: 2px solid var(--button-loader-track, rgb(255 255 255 / 40%));
+    border-top-color: var(--button-loader-tip, #fff);
     border-radius: 50%;
 }
 
 @media (prefers-reduced-motion: no-preference) {
+    a[data-quote-link][aria-busy="true"]::before,
     #quote .quote-whatsapp[data-quote-state="sending"]::before,
     :is(#cart-checkout, #place-order, #payment-done)[aria-busy="true"]::before {
         animation: button-loader-spin 0.8s linear infinite;

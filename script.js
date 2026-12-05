@@ -1,4 +1,44 @@
 /* ==========================================================
+   SCROLL TO TOP ON RELOAD
+   ========================================================== */
+
+(() => {
+    const [navigation] = performance.getEntriesByType('navigation');
+    if (navigation?.type !== 'reload') return;
+
+    const url = new URL(window.location.href);
+    let anchor = url.hash.slice(1);
+
+    try {
+        anchor = decodeURIComponent(anchor);
+    } catch {
+        // Keep the original fragment if it contains invalid escape characters.
+    }
+
+    if (anchor.toLowerCase() === 'top' || document.getElementById(anchor)) {
+        url.hash = '';
+    }
+    if (url.searchParams.has('request-quote')) {
+        url.searchParams.delete('request-quote');
+    }
+
+    const restoration = window.history.scrollRestoration;
+    window.history.scrollRestoration = 'manual';
+    if (url.href !== window.location.href) {
+        window.history.replaceState(window.history.state, '', url);
+    }
+
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+
+    window.addEventListener('pageshow', () => {
+        window.requestAnimationFrame(() => {
+            window.history.scrollRestoration = restoration;
+        });
+    }, { once: true });
+})();
+
+
+/* ==========================================================
    MENU (tablet and mobile)
    ========================================================== */
 
@@ -21,7 +61,7 @@ burgers.forEach(burger => {
 
 menu.querySelector('.menu-overlay').addEventListener('click', () => setMenu(false));
 
-menu.querySelectorAll('a').forEach(link => {
+menu.querySelectorAll('a:not([href$="#quote"])').forEach(link => {
     link.addEventListener('click', () => setMenu(false));
 });
 
@@ -33,6 +73,106 @@ window.matchMedia('(min-width: 1201px)').addEventListener('change', event => {
 
 
 
+
+
+/* ==========================================================
+   REQUEST QUOTE NAVIGATION
+   ========================================================== */
+
+(() => {
+    const links = document.querySelectorAll(':is(.nav, .menu-nav) a[href$="#quote"]');
+    if (!links.length) return;
+
+    const quote = document.getElementById('quote');
+    const heading = quote?.querySelector('h1');
+    const arrivalParam = 'request-quote';
+    let catalogueReady = false;
+    let pending = false;
+    let headingObserver;
+    let clearPendingTimer;
+
+    links.forEach(link => link.setAttribute('data-quote-link', ''));
+
+    function setPending(value) {
+        pending = value;
+        links.forEach(link => {
+            if (value) link.setAttribute('aria-busy', 'true');
+            else link.removeAttribute('aria-busy');
+        });
+    }
+
+    function finishScroll() {
+        headingObserver?.disconnect();
+        window.clearTimeout(clearPendingTimer);
+        setPending(false);
+    }
+
+    function scrollToQuote() {
+        window.requestAnimationFrame(() => {
+            const url = new URL(window.location.href);
+            const arrivedFromAnotherPage = url.searchParams.get(arrivalParam) === '1';
+
+            if (arrivedFromAnotherPage || url.hash !== '#quote') {
+                url.searchParams.delete(arrivalParam);
+                url.hash = 'quote';
+                if (arrivedFromAnotherPage) window.history.replaceState(window.history.state, '', url);
+                else window.history.pushState(window.history.state, '', url);
+            }
+
+            setMenu(false);
+            headingObserver = new IntersectionObserver(([entry]) => {
+                if (entry.intersectionRatio < 0.75) return;
+                finishScroll();
+                heading.tabIndex = -1;
+                heading.focus({ preventScroll: true });
+            }, { threshold: 0.75 });
+            headingObserver.observe(heading);
+
+            // Clear the loading feedback if the visitor interrupts the scroll.
+            clearPendingTimer = window.setTimeout(finishScroll, 2000);
+            quote.scrollIntoView({
+                block: 'start',
+                behavior: arrivedFromAnotherPage ? 'instant' : 'auto'
+            });
+        });
+    }
+
+    links.forEach(link => {
+        link.addEventListener('click', event => {
+            if (event.defaultPrevented || event.button !== 0 ||
+                event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+            event.preventDefault();
+            if (pending) return;
+            setPending(true);
+
+            if (!heading) {
+                const destination = new URL(link.href);
+                destination.hash = '';
+                destination.searchParams.set(arrivalParam, '1');
+                window.location.assign(destination);
+            } else if (catalogueReady) {
+                scrollToQuote();
+            }
+        });
+    });
+
+    if (heading) {
+        document.addEventListener('catalogue:ready', () => {
+            catalogueReady = true;
+            if (pending) scrollToQuote();
+        }, { once: true });
+
+        if (new URL(window.location.href).searchParams.get(arrivalParam) === '1') {
+            setPending(true);
+            if (window.matchMedia('(max-width: 1200px)').matches) setMenu(true);
+        }
+    }
+
+    window.addEventListener('pageshow', event => {
+        if (event.persisted && !heading) setPending(false);
+    });
+})();
 
 
 /* ==========================================================
