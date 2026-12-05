@@ -937,7 +937,7 @@
 
 #checkout-panel #checkout-form > .checkout-body,
 #checkout-panel #checkout-delivery:not([hidden]) {
-  row-gap: clamp(16px, 2.5dvh, 32px);
+  row-gap: clamp(16px, 2.3dvh, 32px);
 }
 
 
