@@ -28,13 +28,41 @@
         window.history.replaceState(window.history.state, '', url);
     }
 
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-
-    window.addEventListener('pageshow', () => {
-        window.requestAnimationFrame(() => {
-            window.history.scrollRestoration = restoration;
+    const interaction = new AbortController();
+    for (const event of ['pointerdown', 'touchstart', 'wheel', 'keydown']) {
+        window.addEventListener(event, () => interaction.abort(), {
+            capture: true,
+            passive: true,
+            signal: interaction.signal
         });
-    }, { once: true });
+    }
+
+    function resetIfUnchanged() {
+        if (!interaction.signal.aborted && window.location.href === url.href) {
+            window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        }
+    }
+
+    resetIfUnchanged();
+
+    const pageShown = new Promise(resolve => {
+        window.addEventListener('pageshow', resolve, { once: true });
+    });
+    const hasCatalogue = document.getElementById('grid') && document.getElementById('nav');
+    const catalogueSettled = hasCatalogue
+        ? new Promise(resolve => document.addEventListener('catalogue:ready', resolve, { once: true }))
+        : Promise.resolve();
+
+    pageShown.then(resetIfUnchanged);
+    Promise.all([pageShown, catalogueSettled]).then(() => {
+        window.requestAnimationFrame(() => {
+            resetIfUnchanged();
+            window.requestAnimationFrame(() => {
+                interaction.abort();
+                window.history.scrollRestoration = restoration;
+            });
+        });
+    });
 })();
 
 
