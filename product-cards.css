@@ -1232,6 +1232,7 @@
   margin: -8px 0 0;
   font-size: 14px;
   text-align: center;
+  color: var(--blue, #1F6FB2);
 }
 
 #checkout-panel .checkout-payment-footer {
