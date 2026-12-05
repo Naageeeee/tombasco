@@ -140,15 +140,14 @@ function buildNav(categories, select, first) {
     event.preventDefault();
     select(link.dataset.type);
     syncGroups();
-    document.querySelectorAll('.pill .pill-label').forEach(label => {
-      label.textContent = link.textContent.trim();
-    });
     document.querySelectorAll('.pill').forEach(pill => pill.setAttribute('aria-expanded', 'false'));
     document.querySelector('.category-popup')?.setAttribute('hidden', '');
     document.querySelector('.category-popup-overlay')?.setAttribute('hidden', '');
     document.body.classList.remove('category-popup-open');
     $('top')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    history.replaceState(null, '', link.getAttribute('href'));
+    const url = new URL(link.href);
+    if (url.searchParams.has('q')) url.searchParams.delete('q');
+    history.replaceState(history.state, '', url);
   });
 
   return syncGroups;
@@ -470,12 +469,14 @@ if (catalogueEntry.searchParams.get('cart') === '1') {
   function show(typeName) {
     current = typeName;
     const type = allTypes.find(item => item.name === typeName) || { name: typeName || 'Products', description: '' };
-    const searchText = $('catalog-search')?.value.trim() || '';
+    const searchText = catalogueSearch?.value.trim() || '';
     const query = searchText.toLowerCase();
     $('nav').querySelectorAll('a[data-type]').forEach(link => {
-      link.classList.toggle('active', link.dataset.type === typeName);
+      link.classList.toggle('active', !query && link.dataset.type === typeName);
     });
-    document.querySelectorAll('.pill .pill-label').forEach(label => { label.textContent = type.name; });
+    document.querySelectorAll('.pill .pill-label').forEach(label => {
+      label.textContent = query ? 'Categories' : type.name;
+    });
 
     const matchesSearch = product => [
       product.name, product.category, product.type, product.searchWords,
@@ -508,8 +509,15 @@ if (catalogueEntry.searchParams.get('cart') === '1') {
     });
   }
 
-  buildNav(categories, show, current);
-  $('catalog-search')?.addEventListener('input', () => show(current));
+  const syncGroups = buildNav(categories, typeName => {
+    if (catalogueSearch) catalogueSearch.value = '';
+    show(typeName);
+  }, current);
+
+  catalogueSearch?.addEventListener('input', () => {
+    show(current);
+    if (!catalogueSearch.value.trim()) syncGroups();
+  });
   show(current);
 })().finally(() => {
   document.dispatchEvent(new Event('catalogue:ready'));
