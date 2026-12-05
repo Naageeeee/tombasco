@@ -438,9 +438,10 @@ body:has(.pc-image-preview[open]) {
 @media (width > 650px) {
   .layout > .sidebar {
     position: sticky;
-    top: 32px;
+    top: 8px;
     align-self: flex-start;
     max-height: calc(100dvh - 64px);
     overflow-y: auto;
   }
 }
+

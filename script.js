@@ -644,6 +644,8 @@ document.querySelectorAll('.policy-sidebar').forEach(sidebar => {
 
     if (!pill || !label || !popup || !overlay || !closeButton || !nav) return;
 
+    label.textContent = 'Browse sections';
+
     function closePopup() {
         popup.hidden = true;
         overlay.hidden = true;
@@ -665,21 +667,36 @@ document.querySelectorAll('.policy-sidebar').forEach(sidebar => {
     closeButton.addEventListener('click', closePopup);
     overlay.addEventListener('click', closePopup);
 
-    document.querySelectorAll('.policy-nav a').forEach(link => {
-    link.addEventListener('click', () => {
-        const selectedHref = link.getAttribute('href');
+    let headingObserver;
+    let highlightedHeading;
+    let highlightTimer;
 
-        document.querySelectorAll('.policy-nav a').forEach(item => {
-            item.classList.toggle(
-                'active',
-                item.getAttribute('href') === selectedHref
-            );
+    document.querySelectorAll('.policy-nav a[href^="#"]').forEach(link => {
+        link.addEventListener('click', event => {
+            if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+            const heading = document.getElementById(link.hash.slice(1))?.querySelector('h2');
+            if (!heading) return;
+
+            closePopup();
+            headingObserver?.disconnect();
+            window.clearTimeout(highlightTimer);
+            highlightedHeading?.classList.remove('policy-heading-highlight');
+
+            headingObserver = new IntersectionObserver(([entry], observer) => {
+                if (observer !== headingObserver || entry.intersectionRatio < 0.5) return;
+
+                observer.disconnect();
+                highlightedHeading = heading;
+                heading.classList.add('policy-heading-highlight');
+                highlightTimer = window.setTimeout(() => {
+                    heading.classList.remove('policy-heading-highlight');
+                }, 2000);
+            }, { threshold: 0.5 });
+
+            headingObserver.observe(heading);
         });
-
-        label.textContent = link.textContent.trim();
-        closePopup();
     });
-});
 
     document.addEventListener('keydown', event => {
         if (event.key === 'Escape') closePopup();
