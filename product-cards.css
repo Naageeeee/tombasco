@@ -1238,6 +1238,53 @@
   gap: 16px;
 }
 
+#checkout-panel #checkout-payment {
+  gap: clamp(8px, 1.35dvh, 16px);
+  justify-content: space-between;
+  padding-block: 12px;
+}
+
+#checkout-panel #checkout-payment > :is(
+  .checkout-payment-title, .checkout-payment-card,
+  .checkout-alternative, .checkout-field
+) {
+  margin-block: 0;
+}
+
+#checkout-panel #checkout-payment .checkout-payment-card {
+  padding-block: 12px;
+}
+
+#checkout-panel #checkout-payment .checkout-payment-card p {
+  margin: 0;
+}
+
+#checkout-panel #checkout-payment p:has(> #payment-reference) {
+  margin-top: 24px;
+}
+
+#checkout-panel #checkout-payment .checkout-payment-phone {
+  margin: 8px 0 12px;
+}
+
+@media (max-height: 800px) {
+  #checkout-panel #checkout-payment :is(
+    .checkout-order-number-card, .checkout-payment-phone
+  ) {
+    padding-block: 6px;
+  }
+
+  #checkout-panel #checkout-payment-footer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding-block: 10px max(10px, env(safe-area-inset-bottom));
+  }
+
+  #checkout-panel #payment-submit-feedback {
+    grid-column: 1 / -1;
+  }
+}
+
 #checkout-panel .checkout-call-button {
   display: flex;
   width: 100%;
